@@ -1,0 +1,27 @@
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(to top, #B8D6F0, #FBD8B3); /* Mystic sunrise */
+  color: #0F1A2D;
+}
+
+h1, h2, h3 {
+  font-family: 'Raleway', sans-serif;
+}
+.hud-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;        /* space between logo & text */
+}
+
+.hud-logo {
+  width: 50px !important;
+  height: 50px !important;
+  object-fit: contain;
+  display: block;
+}
+.hud-title {
+  display: flex;
+  align-items: center;   /* vertical center logo + text */
+  gap: 10px;             /* space between logo & title */
+}
