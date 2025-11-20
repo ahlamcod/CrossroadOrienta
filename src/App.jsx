@@ -1,5 +1,5 @@
 // src/App.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import LandingPageIntro from "./components/LandingPageIntro";
 import CreateAccount from "./components/CreateAccount";
 import Login from "./components/Login";
@@ -59,8 +59,35 @@ function TestScreen({ testName, onExit }) {
   );
 }
 
-/** Simple placeholder dashboard for trends/stats */
+/** Dashboard screen showing OCEAN stats + recommended major */
 function DashboardScreen({ user, onBack }) {
+  const [scores, setScores] = useState(null);
+  const [major, setMajor] = useState(null);
+
+  useEffect(() => {
+    try {
+      const rawScores = localStorage.getItem("oceanScores");
+      const savedMajor = localStorage.getItem("recommendedMajor");
+
+      if (rawScores) setScores(JSON.parse(rawScores));
+      if (savedMajor) setMajor(savedMajor);
+    } catch (e) {
+      console.error("Error reading dashboard data:", e);
+    }
+  }, []);
+
+  const traitLabels = {
+    extraversion: "Extraversion",
+    agreeableness: "Agreeableness",
+    conscientiousness: "Conscientiousness",
+    emotional_stability: "Emotional Stability",
+    neuroticism: "Neuroticism",
+    openness: "Openness to Experience",
+  };
+
+  const traitEntries = scores ? Object.entries(scores) : [];
+  const testsCompleted = scores ? 1 : 0; // personality done or not
+
   return (
     <div
       style={{
@@ -87,10 +114,11 @@ function DashboardScreen({ user, onBack }) {
           lineHeight: 1.6,
         }}
       >
-        Here you&apos;ll see your test history, trends and orientation
-        recommendations. This is a simple placeholder layout for now.
+        This dashboard shows your personality profile (OCEAN) and the current
+        recommended major predicted by our backend model.
       </p>
 
+      {/* Top cards */}
       <div
         style={{
           marginTop: 12,
@@ -111,8 +139,28 @@ function DashboardScreen({ user, onBack }) {
           <h3 style={{ marginTop: 0, marginBottom: 8, fontSize: 16 }}>
             Tests completed
           </h3>
-          <p style={{ opacity: 0.8, fontSize: 14 }}>0 / 4 so far</p>
+          <p style={{ opacity: 0.8, fontSize: 14 }}>
+            {testsCompleted} / 4 so far
+          </p>
         </div>
+
+        {/* REAL recommended major card */}
+        <div
+          style={{
+            padding: 16,
+            borderRadius: 16,
+            background: "rgba(15,23,42,0.9)",
+            border: "1px solid rgba(148,163,184,0.7)",
+          }}
+        >
+          <h3 style={{ marginTop: 0, marginBottom: 8, fontSize: 16 }}>
+            Recommended major
+          </h3>
+          <p style={{ opacity: 0.9, fontSize: 15, fontWeight: 600 }}>
+            {major || "No major computed"}
+          </p>
+        </div>
+
         <div
           style={{
             padding: 16,
@@ -128,21 +176,89 @@ function DashboardScreen({ user, onBack }) {
             Gamified rewards will appear here later.
           </p>
         </div>
-        <div
+      </div>
+
+      {/* OCEAN profile */}
+      <div
+        style={{
+          marginTop: 24,
+          width: "min(900px, 90vw)",
+          padding: 18,
+          borderRadius: 18,
+          background: "rgba(15,23,42,0.96)",
+          border: "1px solid rgba(148,163,184,0.7)",
+        }}
+      >
+        <h3
           style={{
-            padding: 16,
-            borderRadius: 16,
-            background: "rgba(15,23,42,0.9)",
-            border: "1px solid rgba(148,163,184,0.7)",
+            marginTop: 0,
+            marginBottom: 12,
+            fontSize: 18,
+            fontWeight: 600,
           }}
         >
-          <h3 style={{ marginTop: 0, marginBottom: 8, fontSize: 16 }}>
-            Trends
-          </h3>
+          Personality profile (OCEAN) – 0–100%
+        </h3>
+
+        {!scores && (
           <p style={{ opacity: 0.8, fontSize: 14 }}>
-            Charts of your abilities over time will live here.
+            No personality test results yet. Complete the Personality test in
+            the 3D city to see your profile here.
           </p>
-        </div>
+        )}
+
+        {scores && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {traitEntries.map(([key, value]) => {
+              const pct = Math.round(value * 100); // 0–1 → 0–100%
+              return (
+                <div key={key}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      marginBottom: 4,
+                      fontSize: 13,
+                    }}
+                  >
+                    <span>{traitLabels[key] || key}</span>
+                    <span>{pct}%</span>
+                  </div>
+                  <div
+                    style={{
+                      height: 8,
+                      borderRadius: 999,
+                      backgroundColor: "#111827",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${pct}%`,
+                        height: "100%",
+                        borderRadius: 999,
+                        background:
+                          "linear-gradient(90deg, #3b82f6, #8b5cf6)",
+                        transition: "width 0.4s ease",
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <p
+          style={{
+            marginTop: 12,
+            fontSize: 11,
+            color: "#9ca3af",
+            lineHeight: 1.4,
+          }}
+        >
+          *Scores are normalized from 0 to 1 based on your Big Five answers.
+        </p>
       </div>
 
       <button

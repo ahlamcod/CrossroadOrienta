@@ -1,3 +1,4 @@
+// src/components/CityView.jsx
 import React, { useState, useRef, useEffect } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Environment } from "@react-three/drei";
@@ -5,103 +6,87 @@ import FourCrossroads from "./FourCrossroads";
 import GalaxyScene from "./GalaxyScene";
 import * as THREE from "three";
 
+// Tests
+import ICARTest from "./ICARTest";
+import PersonalityTest from "./PersonalityTest";
+import MentalHealthTest from "./MentalHealthTest";
+import GritTest from "./GritTest";
+
 /* === Helper to read center from Vector3 OR array === */
 function extractCenter(center) {
   if (!center) return null;
-
-  // case 1: THREE.Vector3
-  if (center instanceof THREE.Vector3) {
-    return { x: center.x, y: center.y, z: center.z };
-  }
-
-  // case 2: [x, y, z]
-  if (Array.isArray(center) && center.length >= 3) {
-    return { x: center[0], y: center[1], z: center[2] };
-  }
-
+  if (center instanceof THREE.Vector3) return {
+    x: center.x,
+    y: center.y,
+    z: center.z
+  };
+  if (Array.isArray(center) && center.length >= 3) return {
+    x: center[0],
+    y: center[1],
+    z: center[2]
+  };
   return null;
 }
 
-/* === Inner scene with camera logic === */
+/* === Inner 3D city scene === */
 function CityScene({ focus, onSelectTest }) {
   const controlsRef = useRef();
   const { camera } = useThree();
-
-  // Default overview camera (all crossroads visible)
   const defaultPos = useRef(new THREE.Vector3(0, 160, 420)).current;
   const defaultTarget = useRef(new THREE.Vector3(0, 30, -70)).current;
-
-  // Are we currently auto-animating the camera?
   const isAutoRef = useRef(true);
 
-  // When focus changes (pin clicked or closed), restart auto move
   useEffect(() => {
     isAutoRef.current = true;
   }, [focus]);
 
   useFrame((_, delta) => {
     const lerpSpeed = 3 * delta;
-
     const center = focus ? extractCenter(focus.center) : null;
 
-    let targetPos;
-    let targetLook;
-
+    let targetPos, targetLook;
     if (center) {
       const { x: cx, z: cz } = center;
-
-      // 🎯 PURE TOP-DOWN view above the clicked crossroad
-      const height = 260; // adjust if you want closer/further
-      targetPos = new THREE.Vector3(cx, height, cz);
+      targetPos = new THREE.Vector3(cx, 260, cz);
       targetLook = new THREE.Vector3(cx, 0, cz);
     } else {
-      // No focus → back to overview
       targetPos = defaultPos;
       targetLook = defaultTarget;
     }
 
     if (isAutoRef.current) {
-      // Smooth animation to the target
       camera.position.lerp(targetPos, lerpSpeed);
-      if (controlsRef.current) {
-        controlsRef.current.target.lerp(targetLook, lerpSpeed);
-        controlsRef.current.update();
-      }
+      controlsRef.current?.target.lerp(targetLook, lerpSpeed);
+      controlsRef.current?.update();
 
-      // When we arrive, stop forcing camera → user free to move
       if (camera.position.distanceTo(targetPos) < 0.8) {
         isAutoRef.current = false;
       }
     } else {
-      // Manual control only
       controlsRef.current?.update();
     }
   });
 
   return (
     <>
-      {/* Big galaxy background, pushed a bit down */}
+      {/* Galaxy background */}
       <group renderOrder={-10} scale={200} position={[0, -7000, 0]}>
         <GalaxyScene />
       </group>
 
-      {/* lights */}
+      {/* Lights */}
       <ambientLight intensity={0.7} />
       <directionalLight position={[40, 80, 30]} intensity={1.4} />
-      <Environment preset="night" />
 
-      {/* 4 crossroads + pins */}
-      <FourCrossroads
-  onSelectTest={onSelectTest}
-  activeKey={focus?.title}
-/>
+      {/* Crossroads grid */}
+      <FourCrossroads onSelectTest={onSelectTest} activeKey={focus?.title} />
 
-      {/* camera controls */}
+      {/* Camera controls */}
       <OrbitControls
         ref={controlsRef}
         enablePan={false}
-        enableZoom={true}
-        maxPolarAngle={Math.PI / 2} // allow top-down
+        enableZoom
+        maxPolarAngle={Math.PI / 2}
         minDistance={40}
         maxDistance={550}
       />
@@ -109,47 +94,35 @@ function CityScene({ focus, onSelectTest }) {
   );
 }
 
-/* === Main exported component === */
-export default function CityView({ onSelectTest }) {
+/* === Main CityView === */
+export default function CityView() {
   const [selected, setSelected] = useState(null);
+  const [showTest, setShowTest] = useState(false);
 
-  // Click on a pin → focus camera + open modal
-  const handleSelectFromPins = (info) => {
-    // info = { title, center: THREE.Vector3(...) }
-    setSelected(info);
-  };
-
+  const handleSelectFromPins = (info) => setSelected(info);
   const closeModal = () => setSelected(null);
+  const startSelectedTest = () => setShowTest(true);
 
-  // Click "Start Test" in the modal → tell parent to open real test screen
-  const startSelectedTest = () => {
-    if (onSelectTest && selected) {
-      onSelectTest(selected.title);
-    }
+  // Map of test titles to their respective components
+  const TEST_COMPONENTS = {
+    Intelligence: ICARTest,
+    Personality: PersonalityTest,
+    "Mental Health": MentalHealthTest,
+    Ambitions: GritTest,
   };
+
+  // Dynamically render the selected test
+  const SelectedTestComponent =
+    showTest && selected ? TEST_COMPONENTS[selected.title] : null;
 
   return (
-    <div
-      style={{
-        position: "relative",
-        width: "100vw",
-        height: "100vh",
-        color: "white",
-        overflow: "hidden",
-      }}
-    >
-      <Canvas
-        camera={{ position: [0, 160, 420], fov: 45, near: 1, far: 20000 }}
-        style={{
-          width: "100vw",
-          height: "100vh",
-        }}
-      >
+    <div style={{ position: "relative", width: "100vw", height: "100vh", color: "white", overflow: "hidden" }}>
+      <Canvas camera={{ position: [0, 160, 420], fov: 45, near: 1, far: 20000 }} style={{ width: "100vw", height: "100vh" }}>
         <color attach="background" args={["#020617"]} />
         <CityScene focus={selected} onSelectTest={handleSelectFromPins} />
       </Canvas>
 
-      {/* glow overlay */}
+      {/* Glowing overlay */}
       <div
         style={{
           position: "fixed",
@@ -163,60 +136,18 @@ export default function CityView({ onSelectTest }) {
         }}
       />
 
-      {/* Modal */}
-      {selected && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "rgba(0,0,0,0.45)",
-            zIndex: 80,
-          }}
-        >
-          <div
-            style={{
-              background: "rgba(15,23,42,0.96)",
-              borderRadius: 16,
-              padding: "24px 28px",
-              width: 360,
-              color: "#e5e7eb",
-              boxShadow: "0 24px 60px rgba(0,0,0,0.6)",
-              border: "1px solid rgba(148,163,184,0.6)",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 12,
-              }}
-            >
-              <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>
-                {selected.title} Test
-              </h2>
-              <button
-                onClick={closeModal}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "#e5e7eb",
-                  fontSize: 22,
-                  cursor: "pointer",
-                  lineHeight: 1,
-                }}
-              >
-                ×
-              </button>
+      {/* Pin modal */}
+      {selected && !showTest && (
+        <div style={{ position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.45)", zIndex: 80 }}>
+          <div style={{ background: "rgba(15,23,42,0.96)", borderRadius: 16, padding: "24px 28px", width: 360, color: "#e5e7eb", boxShadow: "0 24px 60px rgba(0,0,0,0.6)", border: "1px solid rgba(148,163,184,0.6)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{selected.title} Test</h2>
+              <button onClick={closeModal} style={{ background: "transparent", border: "none", color: "#e5e7eb", fontSize: 22, cursor: "pointer", lineHeight: 1 }}>×</button>
             </div>
 
             <p style={{ marginBottom: 18, fontSize: 14, lineHeight: 1.5 }}>
-              This test will measure your{" "}
-              <b>{selected.title.toLowerCase()}</b> skills inside the 3D city.
-              You’ll get XP and coins based on your performance.
+              This test will measure your <b>{selected.title.toLowerCase()}</b> abilities.
+              You’ll earn XP and coins based on your performance.
             </p>
 
             <button
@@ -228,8 +159,7 @@ export default function CityView({ onSelectTest }) {
                 cursor: "pointer",
                 fontWeight: 600,
                 fontSize: 15,
-                background:
-                  "linear-gradient(90deg, #3b82f6 0%, #6366f1 50%, #a855f7 100%)",
+                background: "linear-gradient(90deg, #3b82f6 0%, #6366f1 50%, #a855f7 100%)",
                 color: "#fff",
               }}
               onClick={startSelectedTest}
@@ -239,10 +169,10 @@ export default function CityView({ onSelectTest }) {
           </div>
         </div>
       )}
+
+      {/* Render the selected test dynamically */}
+      {SelectedTestComponent && <SelectedTestComponent onClose={() => setShowTest(false)} />}
     </div>
   );
 }
-
-
-
 
