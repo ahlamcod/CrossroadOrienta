@@ -1,70 +1,73 @@
-# Getting Started with Create React App
+# 🧭 Crossroad Orienta
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## 📌 Overview
+Crossroad Orienta is an intelligent orientation system designed to guide individuals in making informed academic and career decisions.  
+It combines **psychometric testing**, **cognitive assessment**, and **machine learning** to recommend suitable university majors and career paths.
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## 🧠 Concept
+Traditional orientation systems rely on static questionnaires or human counseling.  
+Crossroad Orienta introduces a **data-driven approach** by integrating:
 
-### `npm start`
+- Personality traits (OCEAN model)
+- Cognitive ability
+- Mental health indicators
+- Behavioral traits (grit)
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+This enables more **personalized and adaptive recommendations**.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## ⚙️ Technical Approach
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 📊 Dataset
+The dataset was derived from academic research and transformed into a structured CSV format:
 
-### `npm run build`
+- Dataset: `OCEAN_VS_MAJORS`
+- Source:
+https://cris.maastrichtuniversity.nl/ws/files/1721890/guid-35072c1d-8b34-471e-94d5-07cbac34189f-ASSET1.0.pdf
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+---
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### 🤖 Machine Learning Model
+- Model: **K-Nearest Neighbors (KNN)**
+- Distance Metric: **Euclidean Distance**
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+The model classifies users based on similarity with existing profiles.
 
-### `npm run eject`
+---
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### 🧮 Feature Engineering
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+#### Neuroticism Calculation
+Neuroticism (N) is derived from Emotional Stability (ES):
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+N = -ES
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+This transformation is based on established psychological research:
+https://personality-project.org/revelle/syllabi/classreadings/john.pdf
 
-## Learn More
+---
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### 🔄 Pipeline
+1. Data preprocessing  
+2. Feature transformation (OCEAN traits)  
+3. Model training (KNN)  
+4. Prediction of suitable majors  
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+---
 
-### Code Splitting
+## 🧪 Assessment Modules
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+The system integrates multiple standardized tests:
 
-### Analyzing the Bundle Size
+- 🧠 **OCEAN Personality Test**
+- 🧩 **ICAR Cognitive Ability Test**
+- 💬 **PHQ-9 & GAD-7** (mental health screening)
+- 🎯 **Grit Scale** (Angela Duckworth)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+---
 
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## 📈 Screenshots
+Check images folder :)
